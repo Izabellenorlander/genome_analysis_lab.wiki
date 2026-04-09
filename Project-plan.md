@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This project is based on the study "Chromosome-level genome assembly of Niphotrichum japonicum..." (Zhou et al. 2023), which investigates genome structure and gene expression in response to heat stress in moss.
+This project is based on the study "Chromosome-level genome assembly of Niphotrichum japonicum provides insights into the evolution of bryophytes and heat stress response" (Zhou et al. 2023), which investigates genome structure and gene expression in response to heat stress in moss.
 
 In the study, a high-quality genome assembly was generated using a combination of long-read and short-read sequencing data, followed by annotation and transcriptome analysis. The authors identified genes and pathways involved in heat stress response.
 
