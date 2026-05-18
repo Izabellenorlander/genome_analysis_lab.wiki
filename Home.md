@@ -62,7 +62,6 @@ The analysis focused on chromosome 3. This is important when interpreting result
 
 The full workflow was organised into numbered scripts and result folders. The main analysis steps were:
 
-```text
 Raw reads
    ↓
 FastQC quality control
