@@ -137,8 +137,7 @@ genome_analysis_lab/
 The main results from the project are summarised below.
 
 
-<body>
-<!--StartFragment--><html><head></head><body>
+
 Analysis step | Main result
 -- | --
 FastQC | Illumina reads were generally high quality, with no major quality failures or adapter contamination
@@ -156,8 +155,6 @@ GO enrichment | “response to heat” was significantly enriched among differen
 Merqury | Assembly QV was 20.591 and k-mer completeness was 72.0%
 MUMmer | 2,545 local alignments were found against Ceratodon purpureus, with mean identity of 88.28%
 
-</body></html><!--EndFragment-->
-</body>
 
 
 ## Main biological interpretation
