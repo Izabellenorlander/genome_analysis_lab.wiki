@@ -136,7 +136,7 @@ genome_analysis_lab/
 ## Main results
 The main results from the project are summarised below.
 
-<html>
+
 <body>
 <!--StartFragment--><html><head></head><body>
 Analysis step | Main result
@@ -158,7 +158,7 @@ MUMmer | 2,545 local alignments were found against Ceratodon purpureus, with mea
 
 </body></html><!--EndFragment-->
 </body>
-</html>
+
 
 ## Main biological interpretation
 The most important biological result was that the expression analysis captured a heat stress-related signal. GO enrichment identified the term response to heat among differentially expressed genes, and one of the most significant upregulated genes was annotated as a small heat shock protein / HSP20 family protein.
@@ -168,7 +168,7 @@ This agrees with the biological interpretation of the original study, where heat
 However, the expression analysis in this project should be interpreted cautiously because only one control sample and one heat-treated sample were used. Therefore, the DESeq2 analysis was exploratory rather than a fully replicated statistical analysis.
 
 ## Main limitations
-<html>
+
 <body>
 <!--StartFragment--><html><head></head><body>
 Limitation | Consequence
@@ -184,7 +184,7 @@ MUMmer comparison used another moss species | The result shows local similarity,
 
 </body></html><!--EndFragment-->
 </body>
-</html>
+
 
 
 ## Summary
