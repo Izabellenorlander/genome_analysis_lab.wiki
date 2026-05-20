@@ -56,7 +56,6 @@ The analysis focused on chromosome 3. This is important when interpreting result
 
 ---
 
-## Workflow summary
 
 ## Workflow summary
 
