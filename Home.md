@@ -174,3 +174,7 @@ The main limitations were that only chromosome 3 was analysed, no Hi-C scaffoldi
 ## Summary
 In summary, this project successfully generated and evaluated a chromosome 3 assembly of Niphotrichum japonicum, annotated predicted genes, performed exploratory RNA-seq analysis and detected a heat stress-related expression signal. Although the analysis was limited by the chromosome-only scope and lack of RNA-seq replicates, the results were biologically meaningful and partly consistent with the original study, especially regarding heat stress response and heat shock proteins.
 
+## AI use
+
+AI was used for generating scripts, generating tables in the wiki page and structuring the wiki page. 
+
