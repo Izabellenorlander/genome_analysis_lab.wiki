@@ -1,4 +1,4 @@
-# Project Plan
+
 
 ## Introduction
 
@@ -94,37 +94,53 @@ The combination of short and long reads allows for improved genome assembly, whi
 
 * MUMmer – genome alignment and comparison between assemblies
 
+---
+
+## Changes made during the project
+
+The original project plan was written before the analyses were performed. Most of the planned workflow was completed, but some steps were adjusted during the project.
+
+| Planned step | What changed | Reason/comment |
+|---|---|---|
+| RNA-seq alignment with STAR | HISAT2 was used as the final RNA-seq aligner | STAR was tested, but HISAT2 was used in the final workflow because it worked better for the downstream analysis |
+| Assembly polishing before downstream analyses | Pilon polishing was performed after the main downstream workflow | This was not the ideal order. The polished assembly was therefore used to evaluate improvement, while repeat masking, annotation, RNA-seq mapping and differential expression were based on the original Flye assembly |
+| Merqury as extra assembly evaluation | Merqury was run both before and after Pilon polishing | This made it possible to compare the original Flye assembly with the Pilon-polished assembly |
+| GO enrichment as functional extra analysis | GO enrichment was performed after DESeq2 using clusterProfiler | This helped interpret the differentially expressed genes biologically |
+| Assembly comparison with MUMmer | MUMmer was used to compare the assembly to *Ceratodon purpureus* | This was used to investigate local sequence similarity to a related moss genome |
+| Full chromosome-level scaffolding | Not performed | Hi-C scaffolding was outside the final workflow, so the assembly remained contig-level |
+| Full-genome analysis | Not performed | The project focused on chromosome 3 due to the project scope and time constraints |
+
+The most important deviation from the original plan was that Pilon polishing was added after the main downstream workflow had already been completed. Ideally, polishing should be performed before repeat masking, annotation and RNA-seq mapping. In this project, the polished assembly was instead used as an additional assembly improvement and evaluation step.
 
 ---
 
-<!--StartFragment--><html><head></head><body><h2>Time frame</h2>
-Day | Process | Status | Data type | Software | Estimated time
--- | -- | -- | -- | -- | --
-28/3 | Intro seminar | Completed | - | - | 2 h
-8/4 | GitHub seminar | Completed | - | GitHub | 4 h
-10/4 | Write project plan (deadline) | Completed | - | GitHub | 4 h
-  | Quality control (before trimming) |   | Illumina (FASTQ) | FastQC | ~10 min / file
-  | Read trimming |   | Illumina (FASTQ) | Trimmomatic | ~50 min / file
-  | Quality control (after trimming) |   | Illumina (FASTQ) | FastQC | ~10 min / file
-  | Genome assembly (chr3) |   | Nanopore (FASTA) | Flye | ~2–4 h
-  | Mapping for polishing |   | Illumina + assembly | BWA | ~30 min
-  | Assembly polishing |   | Assembly + Illumina | Pilon | ~1 h
-  | Assembly evaluation |   | Assembly (FASTA) | QUAST | <15 min
-  | Assembly completeness |   | Assembly (FASTA) | BUSCO | ~10–30 min
-  | Extra evaluation (k-mer based) |   | Reads + assembly | Merqury | ~30–60 min
-  | Structural annotation |   | Assembly (FASTA) | BRAKER3 / AUGUSTUS | ~1–2 h
-  | Functional annotation |   | Proteins | EggNOG-mapper | ~1–2 h
-  | RNA-seq alignment |   | RNA-seq (FASTQ) | STAR | ~30 min
-  | Alignment processing |   | BAM files | SAMtools | ~10–20 min
-  | Read counting |   | BAM files | featureCounts | ~1–2 h
-  | Differential expression analysis |   | Count matrix | DESeq2 | <10 min
-  | GO enrichment analysis (extra) |   | DEG list | clusterProfiler | ~1 h
-  | Assembly comparison (extra) |   | Assemblies | MUMmer | ~30–60 min
-22/5 | Submit GitHub Wiki (deadline) |   | - | GitHub | -
-25/5 | Submit presentation (deadline) |   | - | - | -
-26/5 | Final presentation |   | - | - | 10 + 5 min
+## Time frame
 
----
+| Day | Process | Status | Data type | Software | Estimated time / comment |
+|---|---|---|---|---|---|
+| 28/3 | Intro seminar | Completed | - | - | 2 h |
+| 8/4 | GitHub seminar | Completed | - | GitHub | 4 h |
+| 10/4 | Write project plan (deadline) | Completed | - | GitHub | 4 h |
+| 15/4 | Quality control (before trimming) | Completed | Illumina (FASTQ) | FastQC | Raw Illumina reads were checked |
+| 15/4 | Read trimming | Completed | Illumina (FASTQ) | Trimmomatic | Trimmed paired and unpaired reads were generated |
+| 15/4 | Quality control (after trimming) | Completed | Illumina (FASTQ) | FastQC | Trimmed reads were checked |
+| 16/4–17/4 | Genome assembly (chr3) | Completed | Nanopore (FASTQ/FASTA) | Flye | Several test jobs failed or timed out before the final successful run on 17/4 |
+| 21/5 | Mapping for polishing | Completed, but performed after main downstream workflow | Illumina + assembly | BWA + SAMtools | Illumina reads were mapped to the Flye assembly for Pilon polishing |
+| 21/5 | Assembly polishing | Completed, but performed after main downstream workflow | Assembly + Illumina | Pilon | Polished assembly was generated and used for additional evaluation |
+| 22/4 | Assembly evaluation | Completed | Assembly (FASTA) | QUAST | Original Flye assembly was evaluated |
+| 22/4 | Assembly completeness | Completed | Assembly (FASTA) | BUSCO | BUSCO was run on the chromosome 3 assembly |
+| 14/5 and 21/5 | Extra evaluation (k-mer based) | Completed | Reads + assembly | Merqury | Merqury was run on both the original Flye assembly and the Pilon-polished assembly |
+| 6/5 | Structural annotation | Completed | Assembly (FASTA) + RNA-seq BAM | BRAKER | BRAKER was used for structural gene annotation |
+| 11/5 | Functional annotation | Completed | Predicted proteins/transcripts | EggNOG-mapper | Functional annotation was performed with EggNOG-mapper |
+| 27/4–28/4 | RNA-seq alignment | Completed with changed method | RNA-seq (FASTQ) | STAR tested; HISAT2 used finally | STAR was tested, but HISAT2 was used in the final workflow |
+| 28/4 and 6/5 | Alignment processing | Completed | BAM files | SAMtools | BAM files were sorted, indexed and merged |
+| 8/5 | Read counting | Completed | BAM files + GTF | featureCounts | Read counts per predicted gene were generated |
+| 10/5 | Differential expression analysis | Completed | Count matrix | DESeq2 | DESeq2 was run in R |
+| 14/5–15/5 | GO enrichment analysis (extra) | Completed | DEG list + EggNOG annotations | clusterProfiler | GO enrichment analysis was run in R |
+| 14/5 | Assembly comparison (extra) | Completed | Assembly + related reference genome | MUMmer | Assembly was compared to *Ceratodon purpureus* |
+| 22/5 | Submit GitHub Wiki (deadline) | To be completed | - | GitHub | Final wiki link submitted |
+| 25/5 | Submit presentation (deadline) | To be completed | - | - | Final presentation submitted |
+| 26/5 | Final presentation | To be completed | - | - | 10 + 5 min |---
 
 ## Data management plan
 
