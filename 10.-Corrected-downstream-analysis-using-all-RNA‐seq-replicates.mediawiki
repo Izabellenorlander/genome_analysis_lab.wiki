@@ -1,0 +1,544 @@
+== Overview ==
+
+After feedback, the downstream RNA-seq-related part of the project was repeated using all available RNA-seq replicates instead of only one control sample and one heat-treated sample.
+
+The first version of the analysis used only one control sample and one heat-treated sample. This was useful as an exploratory analysis, but it had an important limitation: biological variation could not be estimated properly because there was only one sample per condition.
+
+In the corrected analysis, all six RNA-seq samples were used.
+
+{| class="wikitable"
+|-
+! Sample
+
+| ! Condition                 |
+| --------------------------- |
+| Control_1                   |
+| Control                     |
+| -                           |
+| Control_2                   |
+| Control                     |
+| -                           |
+| Control_3                   |
+| Control                     |
+| -                           |
+| Heat_treated_42_12h_1       |
+| Heat-treated, 42°C for 12 h |
+| -                           |
+| Heat_treated_42_12h_2       |
+| Heat-treated, 42°C for 12 h |
+| -                           |
+| Heat_treated_42_12h_3       |
+| Heat-treated, 42°C for 12 h |
+| }                           |
+
+This made it possible to perform a proper DESeq2 analysis with biological replicates.
+
+The corrected analysis also used the Pilon-polished assembly for the downstream workflow. This means that repeat masking, HISAT2 indexing, RNA-seq mapping, BRAKER annotation, featureCounts, DESeq2 and GO enrichment were repeated for the corrected version.
+
+The corrected workflow replaces the earlier two-sample RNA-seq and differential expression analysis for the final biological interpretation.
+
+The main corrected scripts were:
+
+<pre>
+code/21_repeatmasker_pilon.sh
+code/22_hisat2_index_pilon.sh
+code/24_braker_pilon_allrna.sh
+code/25_eggnog_pilon.sh
+code/26_featurecounts_all.sh
+code/27_deseq2_all_replicates.R
+code/27_run_deseq2_all_replicates.sh
+code/28_go_enrichment_all_replicates.R
+code/28_run_go_enrichment_all_replicates.sh
+</pre>
+
+The main corrected output folders were:
+
+<pre>
+results/21_repeatmasker_pilon/
+results/22_hisat2_index_pilon/
+results/23_hisat2_mapping_all/
+results/24_braker_pilon_allrna/
+results/25_eggnog_pilon/
+results/26_featurecounts_all/
+results/27_deseq2_all_replicates/
+results/28_go_enrichment_all_replicates/
+</pre>
+
+---
+
+== Corrected workflow ==
+
+The corrected downstream workflow was:
+
+<pre>
+Pilon-polished chromosome 3 assembly
+   ↓
+RepeatMasker repeat masking
+   ↓
+HISAT2 index generation
+   ↓
+RNA-seq mapping of all six samples
+   ↓
+BRAKER structural annotation using RNA-seq evidence from all six samples
+   ↓
+EggNOG-mapper functional annotation
+   ↓
+featureCounts read counting for all six samples
+   ↓
+DESeq2 differential expression analysis with biological replicates
+   ↓
+GO enrichment analysis
+</pre>
+
+This corrected workflow differs from the initial version because the final RNA-seq analysis now includes biological replicates and uses the Pilon-polished assembly for the repeated downstream steps.
+
+---
+
+== RNA-seq mapping with all six samples ==
+
+RNA-seq reads from three control samples and three heat-treated samples were mapped to the Pilon-polished chromosome 3 assembly using HISAT2.
+
+The mapping rates were low but similar across samples.
+
+{| class="wikitable"
+|-
+! Sample
+
+| ! Overall alignment rate |
+| ------------------------ |
+| Control_1                |
+| 9.25%                    |
+| -                        |
+| Control_2                |
+| 8.34%                    |
+| -                        |
+| Control_3                |
+| 8.41%                    |
+| -                        |
+| Heat_treated_42_12h_1    |
+| 8.69%                    |
+| -                        |
+| Heat_treated_42_12h_2    |
+| 8.57%                    |
+| -                        |
+| Heat_treated_42_12h_3    |
+| 9.23%                    |
+| }                        |
+
+The low mapping rates are expected because the RNA-seq reads represent the whole transcriptome, while the reference used here only contains chromosome 3. Reads from genes located on other chromosomes could therefore not map to this reference.
+
+However, the mapping rates were relatively similar between the six samples, which supports their use in the corrected differential expression analysis.
+
+---
+
+== Corrected structural and functional annotation ==
+
+BRAKER was rerun using the Pilon-polished repeat-masked assembly and RNA-seq evidence from all six samples.
+
+The corrected BRAKER output contained:
+
+{| class="wikitable"
+|-
+! Feature
+
+| ! Count                        |
+| ------------------------------ |
+| Predicted genes                |
+| 3,453                          |
+| -                              |
+| Predicted proteins/transcripts |
+| 4,089                          |
+| }                              |
+
+EggNOG-mapper was then used to functionally annotate the predicted proteins.
+
+{| class="wikitable"
+|-
+! Feature
+
+| ! Count                               |
+| ------------------------------------- |
+| Predicted proteins/transcripts        |
+| 4,089                                 |
+| -                                     |
+| EggNOG-annotated proteins/transcripts |
+| 2,117                                 |
+| }                                     |
+
+These corrected annotation results were used for the final read counting, differential expression analysis and biological interpretation.
+
+---
+
+== featureCounts with all six RNA-seq samples ==
+
+featureCounts was used to count paired-end fragments assigned to BRAKER-predicted genes. The corrected count matrix contained all six RNA-seq samples.
+
+Assigned fragments per sample:
+
+{| class="wikitable"
+|-
+! Sample
+
+| ! Assigned fragments  |
+| --------------------- |
+| Control_1             |
+| 1,789,433             |
+| -                     |
+| Control_2             |
+| 1,597,169             |
+| -                     |
+| Control_3             |
+| 1,670,194             |
+| -                     |
+| Heat_treated_42_12h_1 |
+| 1,668,221             |
+| -                     |
+| Heat_treated_42_12h_2 |
+| 1,628,606             |
+| -                     |
+| Heat_treated_42_12h_3 |
+| 1,812,970             |
+| }                     |
+
+The assigned fragment counts were reasonably similar across samples. This indicates that no sample had an extremely low number of assigned reads compared with the others.
+
+<img src="PATH_TO_featurecounts_assigned_fragments.png" width="700">
+
+''Figure 1. Assigned fragments per RNA-seq sample after featureCounts. The plot shows that all six samples had a comparable number of fragments assigned to predicted genes.''
+
+---
+
+== Differential expression analysis with DESeq2 ==
+
+The corrected differential expression analysis was performed with DESeq2 using three biological replicates per condition.
+
+The DESeq2 design was:
+
+<pre>
+~ condition
+</pre>
+
+Genes with very low counts were filtered before testing. A gene was retained if it had at least 10 counts in at least 3 samples.
+
+The corrected DESeq2 results were:
+
+{| class="wikitable"
+|-
+! Metric
+
+| ! Value                                    |
+| ------------------------------------------ |
+| Input genes                                |
+| 3,453                                      |
+| -                                          |
+| Genes retained after filtering             |
+| 1,757                                      |
+| -                                          |
+| Control replicates                         |
+| 3                                          |
+| -                                          |
+| Heat-treated replicates                    |
+| 3                                          |
+| -                                          |
+| Significance threshold                     |
+| adjusted p-value < 0.1                     |
+| -                                          |
+| Significant differentially expressed genes |
+| 741                                        |
+| -                                          |
+| Upregulated in heat-treated samples        |
+| 354                                        |
+| -                                          |
+| Downregulated in heat-treated samples      |
+| 387                                        |
+| }                                          |
+
+Positive log2 fold change means that the gene had higher expression in the heat-treated samples. Negative log2 fold change means that the gene had higher expression in the control samples.
+
+<img src="PATH_TO_DESeq2_up_down_summary.png" width="650">
+
+''Figure 2. Number of significantly differentially expressed genes identified by DESeq2 using three control and three heat-treated samples. In total, 354 genes were upregulated and 387 genes were downregulated in heat-treated samples.''
+
+---
+
+== PCA and sample-level quality control ==
+
+A PCA plot was generated from variance-stabilized expression values.
+
+The PCA showed clear separation between control and heat-treated samples along PC1. PC1 explained 69% of the variation, while PC2 explained 19%.
+
+The control samples had negative PC1 values, while the heat-treated samples had positive PC1 values. This indicates that heat treatment was the main source of variation in the RNA-seq data.
+
+<img src="PATH_TO_PCA_all_replicates.png" width="700">
+
+''Figure 3. PCA plot based on variance-stabilized expression values. The control samples and heat-treated samples separate clearly along PC1, which explains 69% of the variation.''
+
+A sample-distance heatmap was also generated. This was used to compare similarity between samples after variance-stabilizing transformation.
+
+<img src="PATH_TO_sample_distance_heatmap.png" width="700">
+
+''Figure 4. Sample-distance heatmap based on variance-stabilized expression values. The heatmap was used to assess similarity between the six RNA-seq samples.''
+
+Together, the PCA and sample-distance heatmap support that the corrected RNA-seq analysis captured a treatment-related expression pattern.
+
+---
+
+== MA plot and volcano plot ==
+
+An MA plot was generated to show the relationship between average normalized expression and log2 fold change.
+
+<img src="PATH_TO_MA_plot_all_replicates.png" width="700">
+
+''Figure 5. MA plot from the corrected DESeq2 analysis. Each point represents one gene. The x-axis shows the mean normalized expression, and the y-axis shows the log2 fold change between heat-treated and control samples.''
+
+A volcano plot was also generated to visualise the relationship between log2 fold change and adjusted p-value.
+
+<img src="PATH_TO_volcano_plot_all_replicates.png" width="700">
+
+''Figure 6. Volcano plot from the corrected DESeq2 analysis. The plot shows both upregulated and downregulated genes in response to heat treatment.''
+
+These plots show that both upregulated and downregulated genes were detected in response to heat treatment.
+
+---
+
+== Functional annotation of differentially expressed genes ==
+
+The corrected DESeq2 results were combined with EggNOG-mapper annotations. This made it possible to identify putative functions for differentially expressed genes.
+
+The most important annotated candidate genes included heat shock protein 70 family members.
+
+Important HSP70-related genes included:
+
+{| class="wikitable"
+|-
+! Gene ID
+! log2 fold change
+! Adjusted p-value
+! Regulation
+
+| ! Annotation          |
+| --------------------- |
+| g611                  |
+| 4.47                  |
+| 6.56e-14              |
+| Upregulated in heat   |
+| HSP70                 |
+| -                     |
+| g610                  |
+| 3.95                  |
+| 3.82e-13              |
+| Upregulated in heat   |
+| HSP70                 |
+| -                     |
+| g3036                 |
+| -2.17                 |
+| 1.38e-03              |
+| Downregulated in heat |
+| HSP70                 |
+| -                     |
+| g3031                 |
+| -1.69                 |
+| 1.88e-03              |
+| Downregulated in heat |
+| HSP70                 |
+| }                     |
+
+The strongest biological evidence for a heat response came from g611 and g610, which were both strongly upregulated in the heat-treated samples and annotated as heat shock protein 70 family genes.
+
+Heat shock proteins are biologically relevant in heat stress because they help protect proteins from misfolding and aggregation during elevated temperature.
+
+<img src="PATH_TO_HSP70_candidate_genes.png" width="700">
+
+''Figure 7. Significant HSP70-related genes identified in the corrected differential expression analysis. Positive log2 fold change indicates higher expression in heat-treated samples.''
+
+The top differentially expressed genes were also visualised together with their functional annotations.
+
+<img src="PATH_TO_top15_DE_genes_annotated.png" width="800">
+
+''Figure 8. Top differentially expressed genes from the corrected DESeq2 analysis, shown together with their functional annotations.''
+
+---
+
+== GO enrichment analysis ==
+
+GO enrichment was performed using the corrected DESeq2 results and EggNOG annotations.
+
+The enrichment background was restricted to genes that:
+
+# were retained after DESeq2 filtering, and
+
+# had at least one GO annotation.
+
+This gave a more appropriate background than using all predicted genes, because only genes that were tested and annotated could contribute meaningfully to the GO enrichment analysis.
+
+The GO enrichment summary was:
+
+{| class="wikitable"
+|-
+! Metric
+
+| ! Value                                             |
+| --------------------------------------------------- |
+| Genes tested by DESeq2                              |
+| 1,757                                               |
+| -                                                   |
+| GO-annotated genes in enrichment background         |
+| 651                                                 |
+| -                                                   |
+| Significant DE genes, padj < 0.1                    |
+| 741                                                 |
+| -                                                   |
+| Significant DE genes with GO annotations            |
+| 287                                                 |
+| -                                                   |
+| Upregulated significant genes with GO annotations   |
+| 130                                                 |
+| -                                                   |
+| Downregulated significant genes with GO annotations |
+| 157                                                 |
+| -                                                   |
+| Strict enriched GO terms, all DE genes              |
+| 0                                                   |
+| -                                                   |
+| Relaxed raw-p GO terms, all DE genes                |
+| 25                                                  |
+| -                                                   |
+| Strict enriched GO terms, upregulated genes         |
+| 0                                                   |
+| -                                                   |
+| Strict enriched GO terms, downregulated genes       |
+| 0                                                   |
+| }                                                   |
+
+No GO terms remained significant after Benjamini-Hochberg multiple-testing correction.
+
+This means that the corrected analysis did not identify statistically significant GO-category enrichment. However, exploratory GO results based on raw p-values included broad stress- and stimulus-related terms, such as response to chemical, response to stimulus, defense response to fungus, response to biotic stimulus and response to toxic substance.
+
+These exploratory GO results should not be interpreted as statistically significant.
+
+<img src="PATH_TO_all_significant_DE_genes_GO_relaxed_exploratory_dotplot.png" width="750">
+
+''Figure 9. Exploratory GO dotplot showing GO terms with raw p-value < 0.05. These terms did not remain significant after multiple-testing correction and should therefore be interpreted only as exploratory patterns.''
+
+---
+
+== Difference from the initial two-sample analysis ==
+
+The first version of the differential expression analysis used only one control sample and one heat-treated sample. Because there were no biological replicates, dispersion could not be estimated in the standard way. A manual dispersion value was therefore used, and the results were interpreted as exploratory.
+
+In the initial two-sample analysis, DESeq2 identified 611 differentially expressed genes and GO enrichment suggested that response to heat was significantly enriched.
+
+After correction, the analysis changed in several important ways:
+
+{| class="wikitable"
+|-
+! Aspect
+! Initial analysis
+
+| ! Corrected analysis                          |
+| --------------------------------------------- |
+| RNA-seq samples                               |
+| 1 control + 1 heat                            |
+| 3 controls + 3 heat                           |
+| -                                             |
+| Assembly used for downstream RNA-seq analysis |
+| Original Flye assembly                        |
+| Pilon-polished assembly                       |
+| -                                             |
+| DESeq2 dispersion                             |
+| Manual dispersion                             |
+| Estimated from biological replicates          |
+| -                                             |
+| Significant DE genes                          |
+| 611                                           |
+| 741                                           |
+| -                                             |
+| Upregulated in heat                           |
+| 291                                           |
+| 354                                           |
+| -                                             |
+| Downregulated in heat                         |
+| 320                                           |
+| 387                                           |
+| -                                             |
+| Main candidate heat-shock gene                |
+| g1744, HSP20                                  |
+| g611 and g610, HSP70                          |
+| -                                             |
+| Strict GO enrichment                          |
+| response to heat significant                  |
+| no GO terms significant after BH correction   |
+| -                                             |
+| Interpretation                                |
+| Exploratory                                   |
+| More reliable replicated analysis             |
+| }                                             |
+
+The corrected analysis should be used for the final biological interpretation.
+
+---
+
+== Interpretation ==
+
+The corrected DESeq2 analysis identified a clear heat-associated expression pattern. This was supported by the PCA, where control and heat-treated samples separated along PC1, and by the detection of 741 significant differentially expressed genes.
+
+The strongest gene-level biological evidence for heat response was the upregulation of HSP70 genes, especially g611 and g610.
+
+However, the GO enrichment results were more conservative than in the initial two-sample analysis. No GO terms remained significant after multiple-testing correction. This means that the final conclusion should not be based on significant GO enrichment, but rather on the combination of:
+
+# replicated differential expression analysis,
+
+# clear PCA separation by treatment,
+
+# strong upregulation of HSP70 genes,
+
+# exploratory stress- and stimulus-related GO patterns.
+
+---
+
+== Limitations ==
+
+The corrected analysis improved the RNA-seq part of the project, but several limitations remain.
+
+{| class="wikitable"
+|-
+! Limitation
+
+| ! Effect on interpretation                                          |
+| ------------------------------------------------------------------- |
+| Only chromosome 3 was analysed                                      |
+| The results do not represent the full genome                        |
+| -                                                                   |
+| RNA-seq reads came from the whole transcriptome                     |
+| Many reads could not map to the chromosome 3 reference              |
+| -                                                                   |
+| Mapping rates were low                                              |
+| Expression analysis only reflects genes represented on chromosome 3 |
+| -                                                                   |
+| The assembly was fragmented                                         |
+| Some genes may be incomplete or split across contigs                |
+| -                                                                   |
+| Functional annotation was computationally predicted                 |
+| Gene functions should be interpreted as putative                    |
+| -                                                                   |
+| Only 651 tested genes had GO annotations                            |
+| GO enrichment had limited statistical power                         |
+| -                                                                   |
+| No GO terms were significant after correction                       |
+| GO results should only be discussed exploratively                   |
+| }                                                                   |
+
+---
+
+== Conclusion ==
+
+The corrected downstream analysis used all six RNA-seq samples and therefore provided a more reliable differential expression analysis than the initial two-sample version.
+
+DESeq2 identified 741 significant differentially expressed genes between control and heat-treated samples. Of these, 354 were upregulated and 387 were downregulated in the heat-treated samples.
+
+The PCA showed clear separation between control and heat-treated samples, suggesting that heat treatment was the main driver of expression differences.
+
+The strongest biological evidence for heat response came from individual heat shock protein genes. In particular, g611 and g610 were strongly upregulated in heat-treated samples and annotated as HSP70 family genes.
+
+No GO terms remained statistically significant after multiple-testing correction. Therefore, the final interpretation is that the chromosome 3 analysis supports a heat-response signal mainly through individual heat-shock genes, rather than through significant GO-category enrichment.
+
