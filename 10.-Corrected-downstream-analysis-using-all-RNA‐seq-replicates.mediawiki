@@ -1,10 +1,11 @@
 == Overview ==
 
-After feedback, the downstream RNA-seq-related part of the project was repeated using all available RNA-seq replicates instead of only one control sample and one heat-treated sample.
 
-The first version of the analysis used only one control sample and one heat-treated sample. This was useful as an exploratory analysis, but it had an important limitation: biological variation could not be estimated properly because there was only one sample per condition.
+After feedback, the RNA-seq-based downstream analysis was repeated because the first version used only one control sample and one heat-treated sample. This was not sufficient for a valid DESeq2 differential expression analysis, since DESeq2 requires biological replicates in order to estimate within-condition biological variation and gene-wise dispersion.
 
-In the corrected analysis, all six RNA-seq samples were used.
+The initial two-sample analysis could therefore only be treated as an exploratory comparison. It was not appropriate to interpret the adjusted p-values from that analysis as reliable statistical evidence for differential expression.
+
+In the corrected analysis, all six available RNA-seq samples were used: three control samples and three heat-treated samples. This allowed DESeq2 to estimate dispersion from biological replicates and made the differential expression analysis statistically more appropriate.
 
 {| class="wikitable"
 |-
