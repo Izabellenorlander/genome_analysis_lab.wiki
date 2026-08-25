@@ -6,9 +6,11 @@ This wiki documents my Genome Analysis project based on Paper II, Zhou et al. (2
 
 This project is based on the genome analysis study by Zhou et al. (2023), where the authors generated and analysed a chromosome-level genome assembly of the desiccation- and heat-tolerant moss *Niphotrichum japonicum*. The original study investigated genome structure, gene annotation, comparative genomics and gene expression responses to heat stress.
 
-In this project, selected parts of the original workflow were reproduced and extended using the provided course data. The analysis focused on chromosome 3 rather than the full genome. A de novo assembly was generated from long-read data, evaluated with multiple quality metrics, structurally and functionally annotated, and used for exploratory RNA-seq analysis comparing control and heat-treated samples.
+In this project, selected parts of the original workflow were reproduced and extended using the provided course data. The analysis focused on chromosome 3 rather than the full genome. A de novo assembly was generated from long-read data, evaluated with multiple quality metrics, structurally and functionally annotated, and used for RNA-seq analysis comparing control and heat-treated samples.
 
-Most downstream analyses were performed using the original Flye assembly. Pilon polishing was added later as an additional assembly improvement and assessment step. Therefore, the polished assembly was used to evaluate how much polishing improved the assembly, while repeat masking, annotation, RNA-seq mapping and differential expression analysis were based on the original unpolished Flye assembly.
+The project wiki contains both the initial workflow and a corrected downstream RNA-seq analysis. The initial workflow was performed mainly using the original Flye assembly and included an exploratory DESeq2 analysis based on one control sample and one heat-treated sample. After feedback, the downstream RNA-seq analysis was repeated using the Pilon-polished assembly and all six available RNA-seq samples. This corrected analysis is presented on page 10 and should be used for the final biological interpretation.
+
+GO enrichment and MUMmer comparative analysis were part of earlier project plans or exploratory work, but they are not included in the final corrected workflow presented in this wiki.
 
 Because only chromosome 3 was analysed, the results are not directly comparable to the chromosome-level whole-genome assembly in the original study. However, the workflow still allowed evaluation of assembly quality, annotation and heat stress-related expression patterns within the chromosome 3 dataset.
 
@@ -24,14 +26,14 @@ More specifically, the project aimed to:
 2. Assemble chromosome 3 using long-read sequencing data.
 3. Evaluate the assembly using QUAST, BUSCO and Merqury.
 4. Polish the assembly with Pilon and evaluate the effect of polishing.
-5. Mask repetitive regions in the original Flye assembly.
+5. Mask repetitive regions in the assembly.
 6. Perform structural gene annotation using BRAKER.
 7. Functionally annotate predicted proteins using EggNOG-mapper.
 8. Map RNA-seq reads from control and heat-treated samples to the chromosome 3 assembly.
 9. Count reads per predicted gene using featureCounts.
-10. Perform exploratory differential expression analysis using DESeq2.
-11. Perform GO enrichment analysis of differentially expressed genes.
-12. Perform comparative analysis against a related moss genome using MUMmer.
+10. Perform differential expression analysis using DESeq2.
+
+After feedback, the DESeq2-based downstream analysis was corrected by using all available biological replicates. The corrected replicated analysis is described on page 10.
 
 ---
 
@@ -51,9 +53,8 @@ The project used several types of sequencing data:
 |---|---|
 | Illumina short reads | Quality control, trimming, Pilon polishing and k-mer based assembly evaluation with Merqury |
 | Nanopore long reads | De novo chromosome 3 assembly with Flye |
-| RNA-seq reads from control sample | RNA mapping, gene annotation evidence, read counting and expression analysis |
-| RNA-seq reads from heat-treated sample | RNA mapping, gene annotation evidence, read counting and expression analysis |
-| *Ceratodon purpureus* reference genome | Comparative analysis with MUMmer |
+| RNA-seq reads from control samples | RNA mapping, gene annotation evidence, read counting and expression analysis |
+| RNA-seq reads from heat-treated samples | RNA mapping, gene annotation evidence, read counting and expression analysis |
 
 The analysis focused on chromosome 3. This is important when interpreting results such as BUSCO completeness, RNA-seq mapping rate and total gene number, since these metrics are normally more meaningful for whole-genome analyses.
 
@@ -61,7 +62,9 @@ The analysis focused on chromosome 3. This is important when interpreting result
 
 ## Workflow summary
 
-The full workflow was organised into numbered scripts and result folders.
+The wiki is organised around an initial workflow and a corrected downstream RNA-seq workflow.
+
+The initial workflow documented the first version of the analysis:
 
 ```text
 Raw reads
@@ -86,22 +89,37 @@ BRAKER structural annotation
    ↓
 featureCounts read counting
    ↓
-DESeq2 differential expression analysis
+Initial exploratory DESeq2 analysis
+   ↓
+EggNOG-mapper functional annotation
+```
+
+The initial RNA-seq and DESeq2 analysis was based on one control sample and one heat-treated sample. Since DESeq2 requires biological replicates to estimate biological variation and dispersion, this initial analysis should only be treated as exploratory.
+
+After feedback, the downstream RNA-seq analysis was corrected:
+
+```text
+Pilon-polished chromosome 3 assembly
+   ↓
+RepeatMasker repeat masking
+   ↓
+HISAT2 RNA-seq mapping of all six RNA-seq samples
+   ↓
+BRAKER structural annotation using all RNA-seq samples as evidence
    ↓
 EggNOG-mapper functional annotation
    ↓
-GO enrichment analysis
+featureCounts read counting for all six samples
    ↓
-MUMmer comparative analysis
+DESeq2 differential expression analysis with biological replicates
 ```
 
-Pilon polishing was performed after the main downstream workflow had already been completed. Therefore, the polishing results are mainly used to assess how the assembly could be improved, rather than as the basis for the annotation and RNA-seq analyses.
-
+The corrected downstream analysis is described in [10. Corrected downstream analysis using all RNA-seq replicates](https://github.com/Izabellenorlander/genome_analysis_lab/wiki/10.-Corrected-downstream-analysis-using-all-RNA%E2%80%90seq-replicates) and should be used for the final biological interpretation.
 ---
 
 ## Project structure
 
-The project was organised into separate folders for scripts and results.
+The project was organised into separate folders for scripts and results. Scripts 01–20 describe the initial workflow and assembly-related analyses, while scripts 21–27 describe the corrected downstream RNA-seq analysis.
 
 ```text
 genome_analysis_lab/
@@ -119,12 +137,19 @@ genome_analysis_lab/
 │   ├── 11_featurecounts.sh
 │   ├── 12_deseq2_analysis.R
 │   ├── 13_eggnog.sh
-│   ├── 14_go_enrichment.R
 │   ├── 15_merqury.sh
-│   ├── 16_mummer.sh
 │   ├── 17_pilon.sh
 │   ├── 18_quast_pilon_comparison.sh
-│   └── 19_merqury_pilon.sh
+│   ├── 19_merqury_pilon.sh
+│   ├── 20_rnaseq_coverage.sh
+│   ├── 21_repeatmasker_pilon.sh
+│   ├── 22_hisat2_index_pilon.sh
+│   ├── 23_hisat2_mapping_all.sh
+│   ├── 24_braker_pilon_allrna.sh
+│   ├── 25_eggnog_pilon.sh
+│   ├── 26_featurecounts_all.sh
+│   ├── 27_deseq2_all_replicates.R
+│   └── 27_run_deseq2_all_replicates.sh
 │
 └── results/
     ├── 01_fastqc_raw/
@@ -140,13 +165,20 @@ genome_analysis_lab/
     ├── 12_featurecounts/
     ├── 13_eggnog/
     ├── 14_deseq2/
-    ├── 14_go_enrichment/
     ├── 15_merqury/
-    ├── 16_mummer/
     ├── 17_pilon/
     ├── 18_quast_pilon_comparison/
-    └── 19_merqury_pilon/
+    ├── 19_merqury_pilon/
+    ├── 21_repeatmasker_pilon/
+    ├── 22_hisat2_index_pilon/
+    ├── 23_hisat2_mapping_all/
+    ├── 24_braker_pilon_allrna/
+    ├── 25_eggnog_pilon/
+    ├── 26_featurecounts_all/
+    └── 27_deseq2_all_replicates/
 ```
+
+The older RNA-seq result folders are kept as documentation of the initial workflow, while the corrected final RNA-seq interpretation is based on the results from folders 21–27.
 
 ---
 
@@ -164,41 +196,46 @@ The main results from the project are summarised below.
 | Merqury on Flye assembly | Assembly QV was 20.591 and k-mer completeness was 72.0% |
 | Pilon polishing | Pilon made 156,658 changes and improved base-level assembly quality |
 | Merqury on Pilon-polished assembly | Assembly QV increased to 26.437 and k-mer completeness increased to 81.9% |
-| RepeatMasker | 1.12% of the original Flye assembly was masked, mainly simple repeats |
-| HISAT2 | RNA-seq mapping rates were 9.29% for control and 8.74% for heat-treated sample |
-| BRAKER | 3,474 genes and 24,887 exons were predicted |
-| featureCounts | Around 3 million reads per sample were assigned to predicted genes |
-| DESeq2 | 611 differentially expressed genes were identified at adjusted p-value < 0.1 |
-| EggNOG-mapper | 2,033 predicted proteins/transcripts received functional annotations |
-| GO enrichment | `response to heat` was significantly enriched among differentially expressed genes |
-| MUMmer | 2,545 local alignments were found against *Ceratodon purpureus*, with mean identity of 88.28% |
+| Corrected RepeatMasker analysis | 1.12% of the Pilon-polished assembly was masked |
+| Corrected HISAT2 analysis | RNA-seq mapping rates across all six samples were 8.34–9.25% |
+| Corrected BRAKER annotation | 3,453 genes and 4,089 proteins/transcripts were predicted |
+| Corrected EggNOG-mapper annotation | 2,117 predicted proteins/transcripts received functional annotations |
+| Corrected featureCounts analysis | 1.60–1.81 million fragments were assigned per RNA-seq sample |
+| Corrected DESeq2 analysis | 741 significant differentially expressed genes were identified using three control and three heat-treated samples |
+| Main candidate genes | HSP70 genes, especially g611 and g610, were strongly upregulated in heat-treated samples |
 
 ---
 
 ## Main biological interpretation
 
-The most important biological result was that the expression analysis captured a heat stress-related signal. GO enrichment identified the term `response to heat` among differentially expressed genes, and one of the most significant upregulated genes was annotated as a small heat shock protein / HSP20 family protein.
+The most important biological result was that the corrected replicated RNA-seq analysis captured a heat stress-related expression signal. This was supported by clear separation between control and heat-treated samples in the PCA plot and by the identification of 741 significant differentially expressed genes.
+
+The strongest gene-level evidence for a heat response came from HSP70-related genes. In particular, g611 and g610 were strongly upregulated in heat-treated samples and annotated as HSP70 family genes.
 
 This agrees with the biological interpretation of the original study, where heat stress-related genes and heat shock proteins were important components of the response to high temperature.
 
-However, the expression analysis in this project should be interpreted cautiously because only one control sample and one heat-treated sample were used. Therefore, the DESeq2 analysis was exploratory rather than a fully replicated statistical analysis.
+The initial RNA-seq analysis with one control sample and one heat-treated sample is kept in the wiki as documentation of the original workflow, but it should not be used for the final biological interpretation. The final interpretation is based on the corrected replicated analysis on page 10.
 
 ---
 
 ## Main limitations
 
-The main limitations were that only chromosome 3 was analysed, no Hi-C scaffolding was performed, and the differential expression analysis was based on one control and one heat-treated sample. Therefore, whole-genome metrics and statistical significance in the RNA-seq analysis should be interpreted cautiously.
+The main limitation was that only chromosome 3 was analysed. Therefore, whole-genome metrics such as BUSCO completeness, total gene number and RNA-seq mapping rate should be interpreted cautiously.
 
-Another important limitation is that Pilon polishing was performed after the main downstream workflow. This means that repeat masking, annotation, RNA-seq mapping and differential expression analysis were based on the original Flye assembly rather than the Pilon-polished assembly. The polishing results were therefore mainly used to evaluate potential assembly improvement.
+Another limitation is that the RNA-seq reads represent the whole transcriptome, while the reference used for the corrected analysis only contains chromosome 3. This explains the low RNA-seq mapping rates and means that the expression analysis only reflects genes represented in the chromosome 3 assembly.
 
+The first RNA-seq analysis was also limited because it used only one control sample and one heat-treated sample. This was addressed in the corrected analysis, where all six available RNA-seq samples were used.
+
+Finally, functional annotation was computationally predicted, so gene functions should be interpreted as putative rather than experimentally validated.
 ---
 
 ## Summary
 
-In summary, this project generated and evaluated a chromosome 3 assembly of *Niphotrichum japonicum*, annotated predicted genes, performed exploratory RNA-seq analysis and detected a heat stress-related expression signal. Although the analysis was limited by the chromosome-only scope, lack of RNA-seq replicates and the late addition of Pilon polishing, the results were biologically meaningful and partly consistent with the original study, especially regarding heat stress response and heat shock proteins.
+In summary, this project generated and evaluated a chromosome 3 assembly of *Niphotrichum japonicum*, annotated predicted genes, performed RNA-seq analysis and detected a heat stress-related expression signal. Although the analysis was limited by the chromosome-only scope, the corrected replicated RNA-seq analysis provided stronger support for a heat response than the initial exploratory analysis.
 
-Pilon polishing showed that the assembly could be improved at the base level, increasing the Merqury QV from 20.591 to 26.437 and k-mer completeness from 72.0% to 81.9%. However, since polishing was performed after the main workflow, the downstream biological analyses should be interpreted as results from the original unpolished Flye assembly.
+Pilon polishing improved the assembly at the base level, increasing the Merqury QV from 20.591 to 26.437 and k-mer completeness from 72.0% to 81.9%. These Merqury analyses were part of the assembly evaluation, not part of the corrected RNA-seq workflow.
 
+After feedback, the downstream RNA-seq workflow was repeated using the Pilon-polished assembly and all available RNA-seq replicates. The final biological interpretation is based on this corrected replicated analysis, which identified 741 significant differentially expressed genes and showed strong upregulation of HSP70 genes in heat-treated samples.
 ---
 
 ## AI use
