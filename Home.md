@@ -115,11 +115,12 @@ DESeq2 differential expression analysis with biological replicates
 ```
 
 The corrected downstream analysis is described in [10. Corrected downstream analysis using all RNA-seq replicates](https://github.com/Izabellenorlander/genome_analysis_lab/wiki/10.-Corrected-downstream-analysis-using-all-RNA%E2%80%90seq-replicates) and should be used for the final biological interpretation.
+
 ---
 
 ## Project structure
 
-The project was organised into separate folders for scripts and results. Scripts 01–20 describe the initial workflow and assembly-related analyses, while scripts 21–27 describe the corrected downstream RNA-seq analysis.
+The project was organised into separate folders for scripts and results. The earlier scripts document the initial workflow and assembly-related analyses, while scripts 21–27 describe the corrected downstream RNA-seq analysis.
 
 ```text
 genome_analysis_lab/
@@ -227,6 +228,7 @@ Another limitation is that the RNA-seq reads represent the whole transcriptome, 
 The first RNA-seq analysis was also limited because it used only one control sample and one heat-treated sample. This was addressed in the corrected analysis, where all six available RNA-seq samples were used.
 
 Finally, functional annotation was computationally predicted, so gene functions should be interpreted as putative rather than experimentally validated.
+
 ---
 
 ## Summary
@@ -236,6 +238,7 @@ In summary, this project generated and evaluated a chromosome 3 assembly of *Nip
 Pilon polishing improved the assembly at the base level, increasing the Merqury QV from 20.591 to 26.437 and k-mer completeness from 72.0% to 81.9%. These Merqury analyses were part of the assembly evaluation, not part of the corrected RNA-seq workflow.
 
 After feedback, the downstream RNA-seq workflow was repeated using the Pilon-polished assembly and all available RNA-seq replicates. The final biological interpretation is based on this corrected replicated analysis, which identified 741 significant differentially expressed genes and showed strong upregulation of HSP70 genes in heat-treated samples.
+
 ---
 
 ## AI use
